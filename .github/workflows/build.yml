@@ -26,7 +26,7 @@ jobs:
       - name: Descompactar e compilar mod (.jar)
         run: |
           if [ -f "kaneki_kagune_mod_v7.zip" ]; then
-            unzip -q kaneki_kagune_mod_v7.zip -d mod_extraido
+            unzip -qo kaneki_kagune_mod_v7.zip -d mod_extraido
           fi
           GRADLE_FILE=$(find . -maxdepth 5 -name "build.gradle" | head -n 1)
           if [ -z "$GRADLE_FILE" ]; then
@@ -37,7 +37,7 @@ jobs:
           MOD_DIR=$(dirname "$GRADLE_FILE")
           echo "Compilando dentro da pasta: $MOD_DIR"
           cd "$MOD_DIR"
-          gradle build --no-daemon
+          gradle build --no-daemon --stacktrace
 
       - name: Guardar .jar para download
         uses: actions/upload-artifact@v4

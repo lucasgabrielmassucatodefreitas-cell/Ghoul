@@ -25,24 +25,33 @@ jobs:
 
       - name: Descompactar e compilar mod (.jar)
         run: |
-          if [ -f "kaneki_kagune_mod_v7.zip" ]; then
-            unzip -qo kaneki_kagune_mod_v7.zip -d mod_extraido
+          ZIP=$(ls *.zip 2>/dev/null | head -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "Erro: nenhum .zip encontrado na raiz do repositorio."
+            exit 1
           fi
-          GRADLE_FILE=$(find . -maxdepth 5 -name "build.gradle" | head -n 1)
+          echo "Usando o zip: $ZIP"
+          rm -rf mod_extraido && mkdir mod_extraido
+          unzip -qo "$ZIP" -d mod_extraido
+          GRADLE_FILE=$(find mod_extraido -maxdepth 2 -name build.gradle | head -n 1)
           if [ -z "$GRADLE_FILE" ]; then
-            echo "Erro: nenhum arquivo build.gradle encontrado."
-            find . -maxdepth 3
+            echo "Erro: o zip nao tem build.gradle."
+            find mod_extraido -maxdepth 3
             exit 1
           fi
           MOD_DIR=$(dirname "$GRADLE_FILE")
           echo "Compilando dentro da pasta: $MOD_DIR"
           cd "$MOD_DIR"
-          gradle build --no-daemon --stacktrace
+          gradle build --no-daemon --stacktrace > build.log 2>&1 || {
+            echo "===== ERRO DO BUILD (copie daqui) ====="
+            grep -n -A25 "What went wrong" build.log || tail -n 60 build.log
+            echo "===== FIM DO ERRO ====="
+            exit 1
+          }
 
       - name: Guardar .jar para download
         uses: actions/upload-artifact@v4
         with:
           name: ghoulmod-jar
-          path: "**/build/libs/*.jar"
+          path: "mod_extraido/**/build/libs/*.jar"
           if-no-files-found: error
-          

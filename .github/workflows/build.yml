@@ -37,7 +37,13 @@ jobs:
           MOD_DIR=$(dirname "$GRADLE_FILE")
           echo "Compilando dentro da pasta: $MOD_DIR"
           cd "$MOD_DIR"
-          gradle build --no-daemon --stacktrace
+          gradle build --no-daemon > build_output.log 2>&1
+          EXIT_CODE=$?
+          if [ $EXIT_CODE -ne 0 ]; then
+            echo "=== RESUMO DO ERRO ==="
+            grep -n -C 5 -E "What went wrong:|Could not |error:|FAILURE:" build_output.log | tail -n 35
+            exit $EXIT_CODE
+          fi
 
       - name: Guardar .jar para download
         uses: actions/upload-artifact@v4

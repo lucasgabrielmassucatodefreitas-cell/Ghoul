@@ -23,12 +23,15 @@ jobs:
         with:
           gradle-version: "7.3.3"
 
-      - name: Compilar mod (.jar)
+      - name: Descompactar e compilar mod (.jar)
         run: |
-          GRADLE_FILE=$(find . -maxdepth 4 -name "build.gradle" | head -n 1)
+          if [ -f "kaneki_kagune_mod_v7.zip" ]; then
+            unzip -q kaneki_kagune_mod_v7.zip -d mod_extraido
+          fi
+          GRADLE_FILE=$(find . -maxdepth 5 -name "build.gradle" | head -n 1)
           if [ -z "$GRADLE_FILE" ]; then
-            echo "Erro: nenhum arquivo build.gradle encontrado no repositorio."
-            ls -la
+            echo "Erro: nenhum arquivo build.gradle encontrado."
+            find . -maxdepth 3
             exit 1
           fi
           MOD_DIR=$(dirname "$GRADLE_FILE")
